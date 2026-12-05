@@ -116,6 +116,12 @@ def invoke(action, **params):
     return result["result"]
 
 
+def check_if_in_anki(word):
+    """Return True if a note with this exact Simplified field already exists anywhere in the collection."""
+    note_ids = invoke("findNotes", query=f'"Simplified:{word}"')
+    return len(note_ids) > 0
+
+
 def add_to_anki(word, data, target_deck):
     note = {
         "deckName": target_deck.get_name(),
@@ -387,7 +393,7 @@ def generate_card(vocab_word):
             data["sentencesimplified"] = new_sentence
         elif user_input == "8" or user_input == "notes" or user_input == "note":
             data["notes"] = replace_except_on_escape(data["notes"], "Type in notes: ")
-        elif user_input == "9" or user_input == "pinyin":
+        elif user_input == "9" or user_input == "pinyin" or user_input == "py":
             print(f"Word: {to_pinyin(vocab_word)}")
             print(f"Example Sentence: {to_pinyin(data["sentencesimplified"])}")
             display_menu = False
@@ -417,7 +423,10 @@ if __name__ == "__main__":
                 if len(sys.argv) > 2:
                     print(f"====={i} of {len(sys.argv) - 1}=====")
                 if is_chinese(sys.argv[i]):
-                    generate_card(sys.argv[i])
+                    if check_if_in_anki(sys.argv[i]):
+                        print(f'"{sys.argv[i]}" is already in your collection. Skipping...')
+                    else:
+                        generate_card(sys.argv[i])
                 else:
                     print(f'"{sys.argv[i]}" is not Mandarin Chinese. Skipping...')
         else:
