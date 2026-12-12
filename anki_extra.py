@@ -129,7 +129,7 @@ def add_to_anki(word, data, target_deck):
         "modelName": target_deck.note_type,
         "fields": {
             "Simplified": word,
-            "Traditional": data.get("traditional", opencc.OpenCC("s2t").convert(word)),
+            "Traditional": data.get("traditional") or opencc.OpenCC("s2tw").convert(word),
             "Pinyin.1": to_pinyin(word),
             "Pinyin.2": "",
             "Meaning": data["meaning_english"],
@@ -400,9 +400,6 @@ def generate_card(vocab_word):
             print(f"Example Sentence: {to_pinyin(data["sentencesimplified"])}")
             display_menu = False
         elif user_input == "m" or user_input == "menu":
-            # erase the past two lines for an uninterrupted view of the menu
-            print("\033[1A\x1b[2K", end="")
-            print("\033[1A\x1b[2K", end="")
             print(f"""4. Edit English meaning
 5. Edit part of speech
 6. Generate new example sentence
