@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import opencc
 import json
 from ollama import chat
 import os
@@ -256,7 +257,7 @@ def generate_card(vocab_word):
             return user_input
         return original_value
 
-    if len(vocab_word) < 3 and data["is_chengyu"]:
+    if len(vocab_word) < 4 and data["is_chengyu"]:
         print_warning("Caught false positive for is_chengyu.", bolded=True)
         data["is_chengyu"] = False
 
@@ -419,19 +420,21 @@ if __name__ == "__main__":
             anki_path = "/Applications/Anki.app"
             open_anki()
             cedict = CcCedict()  # must initialize dictionary before use
+            converter = opencc.OpenCC("t2s")
             for i in range(1, len(sys.argv)):
                 if len(sys.argv) > 2:
                     print(f"====={i} of {len(sys.argv) - 1}=====")
                 if is_chinese(sys.argv[i]):
-                    if check_if_in_anki(sys.argv[i]):
+                    converted = converter.convert(sys.argv[i])
+                    if check_if_in_anki(converted):
                         print(f'"{sys.argv[i]}" is already in your collection. Skipping...')
                     else:
-                        generate_card(sys.argv[i])
+                        generate_card(converted)
                 else:
                     print(f'"{sys.argv[i]}" is not Mandarin Chinese. Skipping...')
         else:
             print("Which word do you want to add into Anki?")
     except KeyboardInterrupt:
-        pass
+        print("\nIn a rush to go, huh?")
     except ConnectionError:
         print("Failed to connect to Ollama. Is it open?")
