@@ -129,7 +129,7 @@ def add_to_anki(word, data, target_deck):
         "modelName": target_deck.note_type,
         "fields": {
             "Simplified": word,
-            "Traditional": "",
+            "Traditional": data.get("traditional", opencc.OpenCC("s2t").convert(word)),
             "Pinyin.1": to_pinyin(word),
             "Pinyin.2": "",
             "Meaning": data["meaning_english"],
@@ -217,6 +217,7 @@ def generate_card(vocab_word):
         )
         raw_content = response.message.content
         data = json.loads(raw_content)
+        data["traditional"] = dictionary_entry["traditional"]
         data["meaning_english"] = ""
         # to get rid of the annoying measure word entries
         cleared_definitions = [d for d in dictionary_entry['definitions'] if not d.startswith("CL:")]
