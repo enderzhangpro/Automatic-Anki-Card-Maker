@@ -258,7 +258,7 @@ def generate_card(vocab_word):
         return original_value
 
     if len(vocab_word) < 4 and data["is_chengyu"]:
-        print_warning("Caught false positive for is_chengyu.", bolded=True)
+        print_warning("Caught false positive for is_chengyu", bolded=True)
         data["is_chengyu"] = False
 
     if data["is_chengyu"]:
@@ -427,7 +427,7 @@ if __name__ == "__main__":
                 if is_chinese(sys.argv[i]):
                     converted = converter.convert(sys.argv[i])
                     if check_if_in_anki(converted):
-                        print(f'"{sys.argv[i]}" is already in your collection. Skipping...')
+                        print(f'"{converted}" is already in your collection. Skipping...')
                     else:
                         generate_card(converted)
                 else:
