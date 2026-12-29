@@ -124,6 +124,9 @@ def check_if_in_anki(word):
 
 
 def add_to_anki(word, data, target_deck):
+    tags = ["ai_generated"]
+    if not data["in_dict"]:
+        tags.append("ai_definition")
     note = {
         "deckName": target_deck.get_name(),
         "modelName": target_deck.note_type,
@@ -149,7 +152,7 @@ def add_to_anki(word, data, target_deck):
             "Notes": data["notes"],
         },
         "options": {"allowDuplicate": False, "duplicateScope": "collection"},
-        "tags": ["recognition", "ai_generated"] if target_deck == RECOGNITION_DECK else ["ai_generated"],
+        "tags": tags,
     }
     try:
         try:
@@ -218,6 +221,7 @@ def generate_card(vocab_word):
         raw_content = response.message.content
         data = json.loads(raw_content)
         data["traditional"] = dictionary_entry["traditional"]
+        data["in_dict"] = True
         data["meaning_english"] = ""
         # to get rid of the annoying measure word entries
         cleared_definitions = [d for d in dictionary_entry['definitions'] if not d.startswith("CL:")]
@@ -247,6 +251,7 @@ def generate_card(vocab_word):
         )
         raw_content = response.message.content
         data = json.loads(raw_content)
+        data["in_dict"] = False
     data["part_of_speech_english"] = data["part_of_speech_english"].lower()  # because I prefer lowercase
     data["notes"] = ""
     data["sentencesimplifiedcloze"] = data["sentencesimplified"].replace(vocab_word, "[ ]")
@@ -305,8 +310,12 @@ def generate_card(vocab_word):
         if user_input == "0" or user_input == "exit" or user_input == "cancel":
             return
         elif user_input == "1" or user_input == "add":
-            add_to_anki(vocab_word, data, target_deck)
-            return
+            if data["sentencesimplifiedcloze"] == data["sentencesimplified"]:
+                print_warning("Error: cloze sentence is not properly generated.")
+                display_menu = False
+            else:
+                add_to_anki(vocab_word, data, target_deck)
+                return
         elif user_input == "2" or user_input in shorthand[options[0].name]:
             target_deck = options[0]
         elif user_input == "3" or user_input in shorthand[options[1].name]:
@@ -405,8 +414,14 @@ def generate_card(vocab_word):
 6. Generate new example sentence
 7. Type in example sentence manually
 8. Type in notes
-9. Show pinyin""")
+9. Show pinyin
+10. Edit cloze sentence""")
             display_menu = False
+        elif user_input == "10" or user_input == "cloze" or user_input == "close":
+            new_cloze = input("Type in new cloze sentence: ").strip()
+            if new_cloze.lower() == "/q":
+                continue
+            data["sentencesimplifiedcloze"] = new_cloze.replace(vocab_word, "[ ]")
         else:
             print(f"'{user_input}' is not a valid command. Please look at the menu for help.")
             display_menu = False
