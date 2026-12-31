@@ -77,7 +77,7 @@ class Deck:
 
 PARENT_DECK = "Chinese Vocab"
 PRODUCTION_DECK = Deck("Production", CHINESE_TO_ENGLISH, CYAN, PARENT_DECK)
-IDIOM_DECK = Deck("Idioms & Set Phrases", ENGLISH_TO_CHINESE, RED)
+IDIOM_DECK = Deck("Idioms & Set Phrases", CHINESE_TO_ENGLISH, RED, PARENT_DECK)
 RECOGNITION_DECK = Deck("Recognition", CHINESE_TO_ENGLISH, GREEN, PARENT_DECK)
 
 
@@ -98,7 +98,7 @@ def to_pinyin(text):
 
 
 def is_chinese(text):
-    return all('\u4e00' <= char <= '\u9fff' for char in text)
+    return all(('\u4e00' <= char <= '\u9fff') or char == "，" for char in text)
 
 
 def print_warning(text, text_color=RED, bolded=False):
@@ -439,6 +439,8 @@ if __name__ == "__main__":
                     print(f"====={i} of {len(sys.argv) - 1}=====")
                 if is_chinese(sys.argv[i]):
                     converted = converter.convert(sys.argv[i])
+                    if converted != sys.argv[i]:
+                        print(f"{sys.argv[i]} --> {converted}")
                     if check_if_in_anki(converted):
                         print(f'"{converted}" is already in your collection. Skipping...')
                     else:
