@@ -9,8 +9,13 @@ def is_chinese(text):
 if __name__ == "__main__":
     if len(sys.argv) > 1:
         cedict = CcCedict()
+        first = True
         for i in range(len(sys.argv[1:])):
             word = sys.argv[1:][i]
+            if first:
+                first = False
+            else:
+                print()
             if not is_chinese(word):
                 print(f"'{word}' is not Mandarin Chinese. Skipping...")
                 continue
@@ -36,7 +41,7 @@ if __name__ == "__main__":
                     print(dictionary_entry['definitions'][i], end="")
                     if i < len(dictionary_entry['definitions']) - 1:
                         print("; ", end="")
-                print()
+                print("", end="\n")
             else:
                 print(f"'{word}' not found in Chinese-English CC-CEDICT dictionary. Skipping...")
     else:

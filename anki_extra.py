@@ -440,7 +440,7 @@ if __name__ == "__main__":
                 if is_chinese(sys.argv[i]):
                     converted = converter.convert(sys.argv[i])
                     if converted != sys.argv[i]:
-                        print(f"{sys.argv[i]} --> {converted}")
+                        print(f"[TC] {sys.argv[i]} --> [SC] {converted}")
                     if check_if_in_anki(converted):
                         print(f'"{converted}" is already in your collection. Skipping...')
                     else:
